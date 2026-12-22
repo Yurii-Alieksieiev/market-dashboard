@@ -1,0 +1,27 @@
+.pill {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &--running {
+    background: var(--color-success-bg);
+    color: var(--color-success-fg);
+  }
+
+  &--loading {
+    background: var(--color-loading-bg);
+    color: var(--color-loading-fg);
+  }
+
+  &--paused {
+    background: var(--color-paused-bg);
+    color: var(--color-paused-fg);
+  }
+
+  &--error {
+    background: var(--color-error-bg);
+    color: var(--color-error-fg);
+  }
+}

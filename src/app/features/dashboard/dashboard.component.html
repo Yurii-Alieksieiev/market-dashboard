@@ -1,0 +1,54 @@
+<div class="page">
+  <div class="toolbar">
+    <div class="title-group">
+      <h1 class="title">Live market</h1>
+      <app-status-pill [status]="status()"></app-status-pill>
+    </div>
+    <app-button
+      [variant]="status() === 'paused' ? 'primary' : 'danger'"
+      [disabled]="status() === 'loading' || status() === 'error'"
+      (click)="togglePause()"
+    >
+      {{ status() === 'paused' ? 'Resume' : 'Pause' }}
+    </app-button>
+  </div>
+
+  @if (status() === 'paused') {
+    <p class="note">Generation is paused. Values and totals are kept.</p>
+  }
+
+  @if (status() === 'error') {
+    <div class="banner banner--error">{{ errorMessage }}</div>
+  }
+
+  <app-card [padded]="false">
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Instrument</th>
+            <th>Last price</th>
+            <th>Spread</th>
+            <th>Volume</th>
+            <th>VWAP</th>
+            <th>Imbalance</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (instrument of instruments; track instrument.symbol) {
+            <tr>
+              <td class="symbol">{{ instrument.symbol }}</td>
+              <td>{{ instrument.lastPrice !== null ? ('$' + instrument.lastPrice.toFixed(2)) : '—' }}</td>
+              <td>{{ instrument.spread !== null ? ('$' + instrument.spread.toFixed(2)) : '—' }}</td>
+              <td>{{ instrument.volume | number }}</td>
+              <td>{{ instrument.vwap !== null ? ('$' + instrument.vwap.toFixed(2)) : '—' }}</td>
+              <td [ngClass]="{ positive: (instrument.imbalance ?? 0) > 0, negative: (instrument.imbalance ?? 0) < 0 }">
+                {{ instrument.imbalance !== null ? (instrument.imbalance > 0 ? '+' : '') + instrument.imbalance.toFixed(2) : '—' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </app-card>
+</div>

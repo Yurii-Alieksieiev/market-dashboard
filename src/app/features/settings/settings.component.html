@@ -1,0 +1,58 @@
+<div class="page">
+  <h1 class="title">Producer settings</h1>
+
+  <form [formGroup]="form" (ngSubmit)="onApply()">
+    <app-card class="settings-card">
+      <div class="field">
+        <label for="instrumentCount">Instrument count</label>
+        <input
+          id="instrumentCount"
+          type="number"
+          step="1"
+          formControlName="instrumentCount"
+          [class.invalid]="form.controls.instrumentCount.invalid && form.controls.instrumentCount.touched"
+        />
+        @if (form.controls.instrumentCount.invalid && form.controls.instrumentCount.touched) {
+          <p class="helper helper--error">Enter a whole number from 1 to 50.</p>
+        } @else {
+          <p class="helper">Whole number, 1–50</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="updatesPerBatch">Updates per batch</label>
+        <input
+          id="updatesPerBatch"
+          type="number"
+          step="1"
+          formControlName="updatesPerBatch"
+          [class.invalid]="form.controls.updatesPerBatch.invalid && form.controls.updatesPerBatch.touched"
+        />
+        @if (form.controls.updatesPerBatch.invalid && form.controls.updatesPerBatch.touched) {
+          <p class="helper helper--error">Enter a whole number from 1 to 1,000.</p>
+        } @else {
+          <p class="helper">Whole number, 1–1,000, across all instruments</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="batchInterval">Batch interval (ms)</label>
+        <input
+          id="batchInterval"
+          type="number"
+          step="1"
+          formControlName="batchInterval"
+          [class.invalid]="form.controls.batchInterval.invalid && form.controls.batchInterval.touched"
+        />
+        @if (form.controls.batchInterval.invalid && form.controls.batchInterval.touched) {
+          <p class="helper helper--error">Enter a whole number from 50 to 2,000.</p>
+        } @else {
+          <p class="helper">Whole number, 50–2,000</p>
+        }
+      </div>
+
+      <app-button class="submit-button" type="submit" [disabled]="form.invalid">Apply</app-button>
+      <p class="hint">Apply starts a new run and clears all values and totals.</p>
+    </app-card>
+  </form>
+</div>

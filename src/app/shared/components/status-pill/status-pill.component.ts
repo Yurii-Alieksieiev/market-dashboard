@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MarketStatus } from '../../../types/market-status.type';
 
 const STATUS_LABELS: Record<MarketStatus, string> = {
@@ -12,7 +12,6 @@ const STATUS_LABELS: Record<MarketStatus, string> = {
   selector: 'app-status-pill',
   imports: [],
   templateUrl: './status-pill.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './status-pill.component.scss',
 })
 export class StatusPillComponent {

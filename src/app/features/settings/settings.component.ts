@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -19,7 +19,6 @@ function integerValidator(control: AbstractControl): ValidationErrors | null {
   selector: 'app-settings',
   imports: [ReactiveFormsModule, CardComponent, ButtonComponent],
   templateUrl: './settings.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './settings.component.scss',
 })
 export class SettingsComponent {

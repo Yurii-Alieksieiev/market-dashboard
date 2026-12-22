@@ -12,7 +12,7 @@ const STATUS_LABELS: Record<MarketStatus, string> = {
   selector: 'app-status-pill',
   imports: [],
   templateUrl: './status-pill.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './status-pill.component.scss',
 })
 export class StatusPillComponent {

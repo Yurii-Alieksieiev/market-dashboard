@@ -19,7 +19,7 @@ function integerValidator(control: AbstractControl): ValidationErrors | null {
   selector: 'app-settings',
   imports: [ReactiveFormsModule, CardComponent, ButtonComponent],
   templateUrl: './settings.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './settings.component.scss',
 })
 export class SettingsComponent {

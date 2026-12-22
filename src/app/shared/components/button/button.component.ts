@@ -6,7 +6,7 @@ import { ButtonVariant } from '../../../types/button-variant.type';
   selector: 'app-button',
   imports: [],
   templateUrl: './button.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './button.component.scss',
 })
 export class ButtonComponent {

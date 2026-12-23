@@ -35,6 +35,61 @@ test('generates valid values', async () => {
   }
 });
 
+test('returns an empty batch when zero updates are requested', async () => {
+  const wasm = await createGenerator(5, 1);
+  assert.equal(wasm.generateBatch(0).length, 0);
+});
+
+test('an instrument can appear more than once in a single batch', async () => {
+  const wasm = await createGenerator(3, 4);
+  const data = wasm.generateBatch(200);
+  const ids = [];
+  for (let i = 0; i < data.length; i += 7) ids.push(data[i]);
+  assert.equal(ids.length, 200);
+  assert.ok(new Set(ids).size < ids.length);
+  assert.ok(ids.every((id) => id >= 0 && id < 3));
+});
+
+test('every instrument keeps its own price state between updates', async () => {
+  const wasm = await createGenerator(5, 11);
+  const data = wasm.generateBatch(2000);
+  const lastBid = new Map();
+  let comparisons = 0;
+  for (let i = 0; i < data.length; i += 7) {
+    const id = data[i];
+    const bid = data[i + 3];
+    if (lastBid.has(id)) {
+      // consecutive updates of the same instrument only move by a few cents
+      assert.ok(Math.abs(bid - lastBid.get(id)) <= 5);
+      comparisons++;
+    }
+    lastBid.set(id, bid);
+  }
+  assert.ok(comparisons > 1900);
+  assert.equal(lastBid.size, 5);
+});
+
+test('re-initialising resets the instruments and the generator state', async () => {
+  const reused = await createGenerator(50, 9);
+  reused.generateBatch(500);
+  reused.init(2, 42);
+  const afterReinit = reused.generateBatch(100);
+
+  // only the two new instruments are generated ...
+  for (let i = 0; i < afterReinit.length; i += 7) {
+    assert.ok(afterReinit[i] === 0 || afterReinit[i] === 1);
+  }
+  // ... and the run is identical to a brand-new generator with the same settings
+  const fresh = await createGenerator(2, 42);
+  assert.deepEqual(afterReinit, fresh.generateBatch(100));
+});
+
+test('different seeds give different output', async () => {
+  const a = await createGenerator(5, 1);
+  const b = await createGenerator(5, 2);
+  assert.notDeepEqual(a.generateBatch(100), b.generateBatch(100));
+});
+
 test('same seed gives the same output', async () => {
   const a = await createGenerator(5, 42);
   const b = await createGenerator(5, 42);

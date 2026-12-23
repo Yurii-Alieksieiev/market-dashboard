@@ -4,6 +4,7 @@ import type {
   IInitRequest,
   ProducerWorkerResponse,
 } from '../interfaces/producer-worker.interface';
+import { createProducerWorker } from '../workers/producer-worker.factory';
 
 interface IPendingRequest {
   resolve: (value: Int32Array | undefined) => void;
@@ -12,9 +13,7 @@ interface IPendingRequest {
 
 @Service()
 export class ProducerService implements OnDestroy {
-  private readonly worker = new Worker(
-    new URL('../workers/producer.worker', import.meta.url),
-  );
+  private readonly worker = createProducerWorker();
   private readonly ngZone = inject(NgZone);
   private nextId = 0;
   private readonly pending = new Map<number, IPendingRequest>();

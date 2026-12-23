@@ -1,5 +1,11 @@
 import { Service, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import { ProducerService } from './producer.service';
+import {
+  IInstrumentAccumulator,
+  applyTrades,
+  createAccumulator,
+  toInstrument,
+} from './market-metrics';
 import { IInstrument } from '../interfaces/instrument.interface';
 import { IProducerSettings } from '../interfaces/producer-settings.interface';
 import { MarketStatus } from '../types/market-status.type';
@@ -9,54 +15,6 @@ export const DEFAULT_PRODUCER_SETTINGS: IProducerSettings = {
   updatesPerBatch: 100,
   batchInterval: 500,
 };
-
-const NAMED_SYMBOLS = ['ALFA', 'BETA', 'GAMA', 'DELT', 'EPSI'];
-
-interface IInstrumentAccumulator {
-  symbol: string;
-  lastPriceCents: number | null;
-  bidCents: number | null;
-  askCents: number | null;
-  bidQty: number;
-  askQty: number;
-  cumQty: number;
-  cumPriceCentsQty: number;
-}
-
-function symbolFor(index: number): string {
-  return NAMED_SYMBOLS[index] ?? `INST${index + 1}`;
-}
-
-function createAccumulator(index: number): IInstrumentAccumulator {
-  return {
-    symbol: symbolFor(index),
-    lastPriceCents: null,
-    bidCents: null,
-    askCents: null,
-    bidQty: 0,
-    askQty: 0,
-    cumQty: 0,
-    cumPriceCentsQty: 0,
-  };
-}
-
-// Prices/VWAP are kept in integer cents throughout generation and accumulation;
-// dollars only appear here, at the boundary where display data is produced.
-function toInstrument(accumulator: IInstrumentAccumulator): IInstrument {
-  const totalQty = accumulator.bidQty + accumulator.askQty;
-  return {
-    symbol: accumulator.symbol,
-    lastPrice: accumulator.lastPriceCents !== null ? accumulator.lastPriceCents / 100 : null,
-    spread:
-      accumulator.bidCents !== null && accumulator.askCents !== null
-        ? (accumulator.askCents - accumulator.bidCents) / 100
-        : null,
-    volume: accumulator.cumQty,
-    vwap:
-      accumulator.cumQty > 0 ? accumulator.cumPriceCentsQty / accumulator.cumQty / 100 : null,
-    imbalance: totalQty > 0 ? (accumulator.bidQty - accumulator.askQty) / totalQty : null,
-  };
-}
 
 const DEFAULT_ERROR_MESSAGE =
   'Could not start the market generator. Reload the page to try again.';
@@ -162,22 +120,7 @@ export class MarketDataService implements OnDestroy {
     if (runId !== this.runId) {
       return; // a newer run started while this batch was in flight; discard it
     }
-    for (let i = 0; i < data.length; i += 7) {
-      const id = data[i];
-      const accumulator = this.accumulators[id];
-      if (!accumulator) {
-        continue;
-      }
-      const priceCents = data[i + 1];
-      const qty = data[i + 2];
-      accumulator.lastPriceCents = priceCents;
-      accumulator.bidCents = data[i + 3];
-      accumulator.askCents = data[i + 4];
-      accumulator.bidQty = data[i + 5];
-      accumulator.askQty = data[i + 6];
-      accumulator.cumQty += qty;
-      accumulator.cumPriceCentsQty += priceCents * qty;
-    }
+    applyTrades(this.accumulators, data);
     this.schedulePublish();
   }
 

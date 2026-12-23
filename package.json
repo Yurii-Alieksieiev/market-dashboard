@@ -9,6 +9,7 @@
     "test": "npm run test:wasm && npm run test:app",
     "test:app": "jest",
     "test:app:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "asbuild": "asc assembly/index.ts --config asconfig.json --target release",
     "test:wasm": "npm run asbuild && node --test tests/generator.test.mjs",
     "prestart": "npm run asbuild",

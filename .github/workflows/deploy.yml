@@ -37,6 +37,10 @@ jobs:
       - name: Test the Wasm producer
         run: npm run test:wasm
 
+      # Angular unit tests (Jest, jsdom - no browser needed).
+      - name: Run Angular unit tests
+        run: npm run test:app
+
       # `npm run build` runs the `prebuild` hook first (asbuild), so the freshly
       # compiled producer.wasm is copied into the output under wasm/.
       # The site is served from https://<user>.github.io/<repo>/, hence the base href.

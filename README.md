@@ -38,10 +38,17 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Unit tests use [Jest](https://jestjs.io) (with `jest-preset-angular`) for the Angular code and the Node.js test runner for the WebAssembly generator. Run everything with:
 
 ```bash
-ng test
+npm test
+```
+
+Or run each part on its own:
+
+```bash
+npm run test:wasm   # generator tests (node:test, runs against build/producer.wasm)
+npm run test:app    # Angular unit tests (Jest)
 ```
 
 ## Running end-to-end tests

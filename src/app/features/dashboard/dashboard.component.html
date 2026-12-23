@@ -32,14 +32,15 @@
         </thead>
         <tbody>
           @for (instrument of instruments(); track instrument.symbol) {
+            @let imbalance = roundedImbalance(instrument.imbalance);
             <tr>
               <td class="symbol">{{ instrument.symbol }}</td>
               <td>{{ instrument.lastPrice !== null ? ('$' + instrument.lastPrice.toFixed(2)) : '—' }}</td>
               <td>{{ instrument.spread !== null ? ('$' + instrument.spread.toFixed(2)) : '—' }}</td>
               <td>{{ instrument.volume | number }}</td>
               <td>{{ instrument.vwap !== null ? ('$' + instrument.vwap.toFixed(2)) : '—' }}</td>
-              <td [ngClass]="{ positive: (instrument.imbalance ?? 0) > 0, negative: (instrument.imbalance ?? 0) < 0 }">
-                {{ instrument.imbalance !== null ? (instrument.imbalance > 0 ? '+' : '') + instrument.imbalance.toFixed(2) : '—' }}
+              <td [ngClass]="{ positive: (imbalance ?? 0) > 0, negative: (imbalance ?? 0) < 0 }">
+                {{ imbalance !== null ? (imbalance > 0 ? '+' : '') + imbalance.toFixed(2) : '—' }}
               </td>
             </tr>
           }

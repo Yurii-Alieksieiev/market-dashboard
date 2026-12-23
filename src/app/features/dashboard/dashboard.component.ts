@@ -21,4 +21,8 @@ export class DashboardComponent {
   togglePause(): void {
     this.marketData.togglePause();
   }
+
+  roundedImbalance(value: number | null): number | null {
+    return value === null ? null : Number(value.toFixed(2)) + 0;
+  }
 }

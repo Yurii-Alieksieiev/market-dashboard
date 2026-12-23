@@ -9,6 +9,8 @@
           id="instrumentCount"
           type="number"
           step="1"
+          min="1"
+          max="50"
           formControlName="instrumentCount"
           [class.invalid]="form.controls.instrumentCount.invalid && form.controls.instrumentCount.touched"
         />
@@ -25,6 +27,8 @@
           id="updatesPerBatch"
           type="number"
           step="1"
+          min="1"
+          max="1000"
           formControlName="updatesPerBatch"
           [class.invalid]="form.controls.updatesPerBatch.invalid && form.controls.updatesPerBatch.touched"
         />
@@ -41,6 +45,8 @@
           id="batchInterval"
           type="number"
           step="1"
+          min="50"
+          max="2000"
           formControlName="batchInterval"
           [class.invalid]="form.controls.batchInterval.invalid && form.controls.batchInterval.touched"
         />
@@ -55,4 +61,8 @@
       <p class="hint">Apply starts a new run and clears all values and totals.</p>
     </app-card>
   </form>
+
+  @if (confirmationVisible()) {
+    <p class="confirmation">Settings applied.</p>
+  }
 </div>

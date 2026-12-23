@@ -1,0 +1,6 @@
+{
+  "targets": {
+    "release": { "outFile": "build/producer.wasm", "optimizeLevel": 3 }
+  },
+  "options": { "bindings": "raw" }
+}

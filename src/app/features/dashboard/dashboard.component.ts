@@ -1,10 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardComponent } from '../../shared/components/card/card.component';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { StatusPillComponent } from '../../shared/components/status-pill/status-pill.component';
-import { IInstrument } from '../../interfaces/instrument.interface';
-import { MarketStatus } from '../../types/market-status.type';
+import { MarketDataService } from '../../services/market-data.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,56 +12,13 @@ import { MarketStatus } from '../../types/market-status.type';
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent {
-  status = signal<MarketStatus>('paused');
-  errorMessage =
-    'Could not start the market generator. Reload the page to try again.';
+  private readonly marketData = inject(MarketDataService);
 
-  instruments: IInstrument[] = [
-    {
-      symbol: 'ALFA',
-      lastPrice: 102.0,
-      spread: 0.04,
-      volume: 4210,
-      vwap: 101.5,
-      imbalance: 0.2,
-    },
-    {
-      symbol: 'BETA',
-      lastPrice: 99.37,
-      spread: 0.02,
-      volume: 3875,
-      vwap: 99.62,
-      imbalance: -0.35,
-    },
-    {
-      symbol: 'GAMA',
-      lastPrice: 100.81,
-      spread: 0.05,
-      volume: 5102,
-      vwap: 100.44,
-      imbalance: 0.08,
-    },
-    {
-      symbol: 'DELT',
-      lastPrice: 98.15,
-      spread: 0.01,
-      volume: 2964,
-      vwap: 98.9,
-      imbalance: -0.61,
-    },
-    {
-      symbol: 'EPSI',
-      lastPrice: null,
-      spread: null,
-      volume: 0,
-      vwap: null,
-      imbalance: null,
-    },
-  ];
+  readonly status = this.marketData.status;
+  readonly instruments = this.marketData.instruments;
+  readonly errorMessage = this.marketData.errorMessage;
 
   togglePause(): void {
-    this.status.update((current) =>
-      current === 'paused' ? 'running' : 'paused',
-    );
+    this.marketData.togglePause();
   }
 }

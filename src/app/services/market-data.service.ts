@@ -1,4 +1,4 @@
-import { Service, OnDestroy, inject, signal } from '@angular/core';
+import { Service, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import { ProducerService } from './producer.service';
 import { IInstrument } from '../interfaces/instrument.interface';
 import { IProducerSettings } from '../interfaces/producer-settings.interface';
@@ -61,9 +61,14 @@ function toInstrument(accumulator: IInstrumentAccumulator): IInstrument {
 const DEFAULT_ERROR_MESSAGE =
   'Could not start the market generator. Reload the page to try again.';
 
+// Trades are folded into the totals as soon as each batch arrives, but the
+// table is only refreshed at most this often.
+const UI_REFRESH_INTERVAL_MS = 250;
+
 @Service()
 export class MarketDataService implements OnDestroy {
   private readonly producer = inject(ProducerService);
+  private readonly ngZone = inject(NgZone);
 
   private readonly statusSignal = signal<MarketStatus>('loading');
   private readonly instrumentsSignal = signal<IInstrument[]>([]);
@@ -77,6 +82,8 @@ export class MarketDataService implements OnDestroy {
 
   private accumulators: IInstrumentAccumulator[] = [];
   private timerId: ReturnType<typeof setInterval> | undefined;
+  private publishTimeoutId: ReturnType<typeof setTimeout> | undefined;
+  private lastPublishAt = 0;
   private hasLoadedOnce = false;
   private runId = 0;
 
@@ -86,6 +93,7 @@ export class MarketDataService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.stopTimer();
+    this.cancelPendingPublish();
   }
 
   togglePause(): void {
@@ -93,6 +101,7 @@ export class MarketDataService implements OnDestroy {
     if (current === 'running') {
       this.statusSignal.set('paused');
       this.stopTimer();
+      this.publishNow(); // show the exact totals at the moment of pausing
     } else if (current === 'paused') {
       this.statusSignal.set('running');
       this.startTimer(this.runId);
@@ -102,6 +111,8 @@ export class MarketDataService implements OnDestroy {
   async applySettings(settings: IProducerSettings): Promise<void> {
     const runId = ++this.runId; // invalidates any in-flight tick() from a previous run
     this.stopTimer();
+    this.cancelPendingPublish();
+    this.lastPublishAt = 0;
     if (!this.hasLoadedOnce) {
       this.statusSignal.set('loading');
     }
@@ -131,9 +142,11 @@ export class MarketDataService implements OnDestroy {
 
   private startTimer(runId: number): void {
     this.stopTimer();
-    this.timerId = setInterval(
-      () => void this.tick(runId),
-      this.settingsSignal().batchInterval,
+    // Outside the zone so each timer tick, worker message and promise hop
+    // doesn't trigger its own app-wide change detection; only the signal
+    // write in publishNow() refreshes the view.
+    this.timerId = this.ngZone.runOutsideAngular(() =>
+      setInterval(() => void this.tick(runId), this.settingsSignal().batchInterval),
     );
   }
 
@@ -165,6 +178,30 @@ export class MarketDataService implements OnDestroy {
       accumulator.cumQty += qty;
       accumulator.cumPriceCentsQty += priceCents * qty;
     }
+    this.schedulePublish();
+  }
+
+  private schedulePublish(): void {
+    if (this.publishTimeoutId !== undefined) {
+      return;
+    }
+    const elapsed = performance.now() - this.lastPublishAt;
+    const delay = Math.max(0, UI_REFRESH_INTERVAL_MS - elapsed);
+    this.publishTimeoutId = this.ngZone.runOutsideAngular(() =>
+      setTimeout(() => this.publishNow(), delay),
+    );
+  }
+
+  private publishNow(): void {
+    this.cancelPendingPublish();
+    this.lastPublishAt = performance.now();
     this.instrumentsSignal.set(this.accumulators.map(toInstrument));
+  }
+
+  private cancelPendingPublish(): void {
+    if (this.publishTimeoutId !== undefined) {
+      clearTimeout(this.publishTimeoutId);
+      this.publishTimeoutId = undefined;
+    }
   }
 }

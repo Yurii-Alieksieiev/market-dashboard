@@ -1,20 +1,9 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CardComponent } from '../../shared/components/card/card.component';
 import { ButtonComponent } from '../../shared/components/button/button.component';
+import { integerValidator } from '../../shared/validators/integer.validator';
 import { MarketDataService } from '../../services/market-data.service';
-
-function integerValidator(control: AbstractControl): ValidationErrors | null {
-  return control.value === null || Number.isInteger(control.value)
-    ? null
-    : { integer: true };
-}
 
 const CONFIRMATION_DURATION_MS = 2500;
 
